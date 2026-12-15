@@ -1,0 +1,23 @@
+name: Accessibility barrier or harm
+description: Report something that excludes people or causes harm. For security issues, see SECURITY.md instead.
+labels: ["harm-report"]
+body:
+  - type: markdown
+    attributes:
+      value: "Please do not include personal information about yourself or others. For security vulnerabilities, use private reporting described in SECURITY.md."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: who
+    attributes:
+      label: Who is affected?
+      description: For example, screen-reader users, people on slow connections, non-English speakers.
+  - type: textarea
+    id: where
+    attributes:
+      label: Where?
+      description: Application, page, document, or file.
