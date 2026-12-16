@@ -7,6 +7,7 @@ import {
   deriveKey,
   encryptBytes,
   randomBytes,
+  rewrapPassphrase,
   rewrapRecoveryKey,
   unlockVault,
   unlockVaultWithRecoveryKey,
@@ -81,4 +82,25 @@ test("rotating the recovery key retires the old one and keeps the data key", asy
   const rotatedKey = await unlockVaultWithRecoveryKey(rotated.recoveryKey, rotated.meta);
   const plaintext = await decryptBytes(rotatedKey, encrypted.iv, encrypted.ciphertext);
   assert.deepEqual(plaintext, data);
+});
+
+test("changing the passphrase retires the old one and keeps the recovery key working", async () => {
+  const { meta, recoveryKey } = await createVaultMeta(PASSPHRASE, TEST_ITERATIONS);
+  const data = textEncoder.encode("still mine");
+  const firstKey = await unlockVault(PASSPHRASE, meta);
+  const encrypted = await encryptBytes(firstKey, data);
+
+  const updated = await rewrapPassphrase({ passphrase: PASSPHRASE }, "a new longer passphrase", meta);
+  await assert.rejects(() => unlockVault(PASSPHRASE, updated));
+  const newKey = await unlockVault("a new longer passphrase", updated);
+  const plaintext = await decryptBytes(newKey, encrypted.iv, encrypted.ciphertext);
+  assert.deepEqual(plaintext, data);
+  await unlockVaultWithRecoveryKey(recoveryKey, updated);
+});
+
+test("the recovery key can authorize a passphrase change", async () => {
+  const { meta, recoveryKey } = await createVaultMeta(PASSPHRASE, TEST_ITERATIONS);
+  const updated = await rewrapPassphrase({ recoveryKey }, "recovered passphrase 123", meta);
+  await unlockVault("recovered passphrase 123", updated);
+  await assert.rejects(() => unlockVault(PASSPHRASE, updated));
 });

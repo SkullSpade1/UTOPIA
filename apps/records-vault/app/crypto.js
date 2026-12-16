@@ -140,3 +140,32 @@ export async function rewrapRecoveryKey(passphrase, meta) {
     },
   };
 }
+
+// Changes the passphrase by rewrapping the data key. `current` is
+// { passphrase } or { recoveryKey }; either secret can authorize the change.
+export async function rewrapPassphrase(current, newPassphrase, meta) {
+  let dataKeyBytes;
+  if (current.recoveryKey) {
+    const kek = await deriveKey(
+      normalizeRecoveryKey(current.recoveryKey),
+      meta.recoverySalt,
+      meta.recoveryIterations
+    );
+    dataKeyBytes = await decryptBytes(kek, meta.recoveryWrappedKeyIv, meta.recoveryWrappedKeyCiphertext);
+  } else if (current.passphrase) {
+    const kek = await deriveKey(current.passphrase, meta.salt, meta.iterations);
+    dataKeyBytes = await decryptBytes(kek, meta.wrappedKeyIv, meta.wrappedKeyCiphertext);
+  } else {
+    throw new Error("Enter your current passphrase or recovery key.");
+  }
+
+  const salt = randomBytes(SALT_BYTES);
+  const newKek = await deriveKey(newPassphrase, salt, meta.iterations);
+  const wrapped = await encryptBytes(newKek, dataKeyBytes);
+  return {
+    ...meta,
+    salt,
+    wrappedKeyIv: wrapped.iv,
+    wrappedKeyCiphertext: wrapped.ciphertext,
+  };
+}

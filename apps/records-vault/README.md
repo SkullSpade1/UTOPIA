@@ -17,10 +17,24 @@ Then open <http://127.0.0.1:8765/>. It must be served over `http://localhost` or
 ## Testing
 
 ```sh
-node --test "tests/*.test.js"
+npm test
 ```
 
-(Use the glob form: `node --test tests` does not work reliably on Windows.)
+or the equivalent `node --test "tests/*.test.js"`. (Use the glob form: `node --test tests` does not work reliably on Windows.)
+
+## Release status (0.1.0)
+
+Verified: 19 unit tests; and in a real browser, vault creation, multi-file saving, encrypted export with no plaintext leakage, lock/unlock, recovery-key unlock, recovery-key rotation, and passphrase change (authorized by either secret), with no remote network requests.
+
+Still needed before a public release:
+
+- A hosting decision (for example GitHub Pages), which is a maintainer call.
+- Translations. The interface is English-only, and safety-critical text should not be machine-translated without native review.
+- Usability testing with people from the target population, ideally alongside a legal aid navigator.
+
+## Development notes
+
+The service worker serves cached files first. After changing app files, bump `CACHE_NAME` in `sw.js` so users do not keep the old shell.
 
 ## How your data is handled
 

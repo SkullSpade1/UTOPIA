@@ -45,6 +45,11 @@ const elements = {
   rotatePassphrase: $("#rotate-passphrase"),
   rotateRecoveryButton: $("#rotate-recovery-button"),
   rotateRecoveryResult: $("#rotate-recovery-result"),
+  changePassphraseForm: $("#change-passphrase-form"),
+  currentPassphrase: $("#current-passphrase"),
+  currentRecoveryKey: $("#current-recovery-key"),
+  newPassphrase: $("#new-passphrase"),
+  newPassphraseConfirm: $("#new-passphrase-confirm"),
 };
 
 let records = [];
@@ -108,7 +113,7 @@ async function refreshRecords() {
     actions.className = "record-actions";
     const download = document.createElement("button");
     download.type = "button";
-    download.textContent = "Open";
+    download.textContent = "Download";
     download.addEventListener("click", () => openRecord(record));
     const remove = document.createElement("button");
     remove.type = "button";
@@ -178,6 +183,7 @@ async function handleSetup(event) {
     elements.setupForm.hidden = true;
     elements.setupRecoveryKey.textContent = recoveryKey;
     elements.setupRecovery.hidden = false;
+    elements.setupRecoveryKey.focus();
     setStatus("Vault created. Save your recovery key, then continue.", "info");
   } catch (error) {
     setStatus(error.message, "error");
@@ -219,6 +225,30 @@ async function handleRotateRecovery() {
   }
 }
 
+async function handleChangePassphrase(event) {
+  event.preventDefault();
+  const newPassphrase = elements.newPassphrase.value;
+  if (newPassphrase.length < 12) {
+    setStatus("Use at least 12 characters for the new passphrase.", "error");
+    return;
+  }
+  if (newPassphrase !== elements.newPassphraseConfirm.value) {
+    setStatus("The two new passphrases do not match.", "error");
+    return;
+  }
+  const recoveryKey = elements.currentRecoveryKey.value.trim();
+  const current = recoveryKey
+    ? { recoveryKey }
+    : { passphrase: elements.currentPassphrase.value };
+  try {
+    await vault.changePassphrase(current, newPassphrase);
+    elements.changePassphraseForm.reset();
+    setStatus("Passphrase changed. Your recovery key still works.", "info");
+  } catch {
+    setStatus("Could not change the passphrase: check the current passphrase or recovery key.", "error");
+  }
+}
+
 async function handleUnlock(event) {
   event.preventDefault();
   try {
@@ -244,21 +274,29 @@ function handleLock() {
 
 async function handleAdd(event) {
   event.preventDefault();
-  const file = elements.fileInput.files[0];
-  if (!file) {
+  const files = [...elements.fileInput.files];
+  if (!files.length) {
     setStatus("Choose a file first.", "error");
     return;
   }
+  let saved = 0;
   try {
-    await vault.addFile(file, {
-      category: elements.categorySelect.value,
-      notes: elements.notesInput.value.trim(),
-    });
+    for (const file of files) {
+      await vault.addFile(file, {
+        category: elements.categorySelect.value,
+        notes: elements.notesInput.value.trim(),
+      });
+      saved += 1;
+    }
     elements.addForm.reset();
     await refreshRecords();
-    setStatus(`Saved "${file.name}" encrypted on this device.`, "info");
+    setStatus(
+      saved === 1 ? `Saved "${files[0].name}" encrypted on this device.` : `Saved ${saved} documents encrypted on this device.`,
+      "info"
+    );
   } catch (error) {
-    setStatus(error.message, "error");
+    await refreshRecords();
+    setStatus(`${files[saved]?.name ?? "File"}: ${error.message}`, "error");
   }
 }
 
@@ -318,6 +356,9 @@ async function handlePrint() {
         </section>`);
     }
     const win = window.open("", "_blank");
+    if (!win) {
+      throw new Error("Allow pop-ups to print the packet.");
+    }
     win.document.write(`<!doctype html><html><head><title>Records packet</title>
       <style>body{font-family:system-ui,sans-serif;margin:2rem}section{page-break-after:always;margin-bottom:2rem}
       img,embed{max-width:100%;max-height:90vh}h2{font-size:1.1rem}.meta,.note{color:#555;font-size:.85rem}</style>
@@ -342,6 +383,7 @@ async function start() {
   elements.unlockForm.addEventListener("submit", handleUnlock);
   elements.recoveryUnlockForm.addEventListener("submit", handleRecoveryUnlock);
   elements.rotateRecoveryButton.addEventListener("click", handleRotateRecovery);
+  elements.changePassphraseForm.addEventListener("submit", handleChangePassphrase);
   elements.lockButton.addEventListener("click", handleLock);
   elements.addForm.addEventListener("submit", handleAdd);
   elements.exportButton.addEventListener("click", handleExport);

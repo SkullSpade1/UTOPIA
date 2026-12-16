@@ -65,6 +65,17 @@ export async function regenerateRecoveryKey(passphrase) {
   return regenerated.recoveryKey;
 }
 
+// Changes the passphrase. `current` is { passphrase } or { recoveryKey },
+// so someone who unlocked with their recovery key can set a new passphrase.
+export async function changePassphrase(current, newPassphrase) {
+  if (!meta) {
+    throw new Error("There is no vault on this device yet.");
+  }
+  const updatedMeta = await crypto.rewrapPassphrase(current, newPassphrase, meta);
+  await storage.putMeta(db, updatedMeta);
+  meta = updatedMeta;
+}
+
 export function lock() {
   key = null;
 }
@@ -101,6 +112,11 @@ export async function addFile(file, { category = "other", notes = "" } = {}) {
     metaCiphertext: encryptedMeta.ciphertext,
     blobIv: encryptedBlob.iv,
     blobCiphertext: encryptedBlob.ciphertext,
+  }).catch((error) => {
+    if (error?.name === "QuotaExceededError") {
+      throw new Error("Not enough storage on this device. Export a backup and remove old documents.");
+    }
+    throw error;
   });
   return id;
 }

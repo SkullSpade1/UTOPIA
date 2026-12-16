@@ -42,7 +42,7 @@
         <div id="setup-recovery" hidden>
           <h3>Your recovery key</h3>
           <p>Write this down and keep it somewhere separate from your passphrase. It is the only way back in if you forget the passphrase. It will not be shown again.</p>
-          <p id="setup-recovery-key" class="recovery-key"></p>
+          <p id="setup-recovery-key" class="recovery-key" tabindex="-1"></p>
           <button id="setup-recovery-continue" class="primary" type="button">I saved it</button>
         </div>
       </div>
@@ -83,7 +83,7 @@
         <h2>Add a document</h2>
         <form id="add-form">
           <label for="file-input">File (photo, PDF, scan)</label>
-          <input id="file-input" type="file" accept="image/*,application/pdf,text/plain">
+          <input id="file-input" type="file" multiple accept="image/*,application/pdf,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
           <div class="row">
             <div>
               <label for="category-select">Category</label>
@@ -120,6 +120,22 @@
           <button id="rotate-recovery-button" type="button">Create a new recovery key</button>
         </div>
         <p id="rotate-recovery-result" class="recovery-key" hidden></p>
+
+        <details>
+          <summary>Change passphrase</summary>
+          <form id="change-passphrase-form">
+            <label for="current-passphrase">Current passphrase</label>
+            <input id="current-passphrase" type="password" autocomplete="current-password">
+            <p class="hint">Forgot it? Use your recovery key instead.</p>
+            <label for="current-recovery-key">Current recovery key (instead of the passphrase)</label>
+            <input id="current-recovery-key" type="text" autocomplete="off" spellcheck="false">
+            <label for="new-passphrase">New passphrase</label>
+            <input id="new-passphrase" type="password" autocomplete="new-password" minlength="12" required>
+            <label for="new-passphrase-confirm">Repeat new passphrase</label>
+            <input id="new-passphrase-confirm" type="password" autocomplete="new-password" required>
+            <button type="submit">Change passphrase</button>
+          </form>
+        </details>
       </div>
     </section>
   </main>

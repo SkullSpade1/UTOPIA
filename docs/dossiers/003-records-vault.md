@@ -66,9 +66,9 @@ Static PWA, Apache-2.0, zero runtime dependencies. AES-256-GCM via WebCrypto, ke
 
 ## 10. Implementation roadmap
 
-- **MVP (this change):** create/unlock (passphrase or recovery key), add files with category and notes, list, download, delete, encrypted backup/restore, printable packet, offline shell, recovery-key rotation, unit tests for crypto, recovery keys, and backup format.
+- **MVP (this change):** create/unlock (passphrase or recovery key), add files with category and notes (multiple at once), list, download, delete, encrypted backup/restore, printable packet, offline shell, recovery-key rotation, passphrase change, unit tests for crypto, recovery keys, and backup format.
 - **Validation:** usability tests with 5–10 users from the target population and with a legal aid navigator; measure task success, passphrase recovery comprehension, and whether people can produce a document on demand.
-- **Later:** change-passphrase flow, translations, per-document "why you might need this" guidance, shared encrypted handoff to an advocate, larger-file handling.
+- **Later:** translations (needs native speakers), per-document "why you might need this" guidance, shared encrypted handoff to an advocate, larger-file handling.
 
 ## 11. Impact framework
 
