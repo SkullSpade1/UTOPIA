@@ -96,6 +96,22 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .hint { color: var(--muted); font-size: .85rem; }
 .muted { color: var(--muted); font-size: .85rem; }
 
+.recovery-key {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 1.05rem;
+  letter-spacing: .05em;
+  background: var(--bg);
+  border: 1px dashed var(--accent);
+  border-radius: 8px;
+  padding: .75rem;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+details { margin-top: 1rem; }
+summary { cursor: pointer; font-weight: 600; }
+h3 { font-size: 1.05rem; }
+
 #status { min-height: 1.5rem; margin: .5rem 0 1rem; }
 #status[data-kind="error"] { color: var(--danger); font-weight: 600; }
 

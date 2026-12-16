@@ -24,14 +24,14 @@ node --test "tests/*.test.js"
 
 ## How your data is handled
 
-- Files and their descriptions are encrypted with AES-256-GCM using a key derived from your passphrase with PBKDF2-HMAC-SHA-256 (600,000 iterations, random salt).
+- Files and their descriptions are encrypted with AES-256-GCM. A random data key does the encrypting; that data key is wrapped by a key derived from your passphrase (PBKDF2-HMAC-SHA-256, 600,000 iterations, random salt) and separately by a key derived from your recovery key, so either secret unlocks the vault.
 - Only ciphertext is stored, in the browser's IndexedDB.
 - Nothing is uploaded anywhere. The app makes no network requests after loading.
 - The encrypted backup file is the only real copy that survives a lost device or cleared browser storage.
 
 ## Honest limitations
 
-- **No passphrase recovery.** If you forget it, the documents are gone. That is the price of not trusting a server with your key.
+- **No passphrase reset.** If you forget your passphrase, unlock with your recovery key. If you lose both, the documents are gone. The recovery key is shown once at setup; you can issue a new one from inside the vault.
 - Your browser or phone can still be compromised by malware. This protects stored data and backups, not a hacked device.
 - Browser storage can be cleared by the browser under pressure. Export backups regularly and keep them somewhere else.
 - This is not legal, medical, or financial advice, and it is not an official records system.
@@ -51,7 +51,7 @@ node --test "tests/*.test.js"
 
 ## Roadmap
 
-Recovery keys, translations, per-document "why you might need this" guidance, encrypted handoff to an advocate, and larger-file support. See the dossier.
+Change-passphrase flow, translations, per-document "why you might need this" guidance, encrypted handoff to an advocate, and larger-file support. See the dossier.
 
 ## License
 

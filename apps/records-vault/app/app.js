@@ -37,6 +37,14 @@ const elements = {
   restoreFile: $("#restore-file"),
   restorePassphrase: $("#restore-passphrase"),
   printButton: $("#print-button"),
+  setupRecovery: $("#setup-recovery"),
+  setupRecoveryKey: $("#setup-recovery-key"),
+  setupRecoveryContinue: $("#setup-recovery-continue"),
+  recoveryUnlockForm: $("#recovery-unlock-form"),
+  recoveryInput: $("#recovery-input"),
+  rotatePassphrase: $("#rotate-passphrase"),
+  rotateRecoveryButton: $("#rotate-recovery-button"),
+  rotateRecoveryResult: $("#rotate-recovery-result"),
 };
 
 let records = [];
@@ -165,14 +173,49 @@ async function handleSetup(event) {
     return;
   }
   try {
-    await vault.createVault(passphrase);
+    const recoveryKey = await vault.createVault(passphrase);
     elements.setupForm.reset();
+    elements.setupForm.hidden = true;
+    elements.setupRecoveryKey.textContent = recoveryKey;
+    elements.setupRecovery.hidden = false;
+    setStatus("Vault created. Save your recovery key, then continue.", "info");
+  } catch (error) {
+    setStatus(error.message, "error");
+  }
+}
+
+function finishSetup() {
+  elements.setupRecovery.hidden = true;
+  elements.setupForm.hidden = false;
+  show("vault");
+  startLockTimer();
+  refreshRecords();
+  setStatus("Vault ready on this device. Export a backup soon.", "info");
+}
+
+async function handleRecoveryUnlock(event) {
+  event.preventDefault();
+  try {
+    await vault.unlockWithRecoveryKey(elements.recoveryInput.value);
+    elements.recoveryUnlockForm.reset();
     show("vault");
     startLockTimer();
     await refreshRecords();
-    setStatus("Vault created on this device. Export a backup soon.", "info");
-  } catch (error) {
-    setStatus(error.message, "error");
+    setStatus("Unlocked with your recovery key.", "info");
+  } catch {
+    setStatus("That recovery key does not match this vault.", "error");
+  }
+}
+
+async function handleRotateRecovery() {
+  try {
+    const recoveryKey = await vault.regenerateRecoveryKey(elements.rotatePassphrase.value);
+    elements.rotatePassphrase.value = "";
+    elements.rotateRecoveryResult.textContent = recoveryKey;
+    elements.rotateRecoveryResult.hidden = false;
+    setStatus("New recovery key created. The old one no longer works.", "info");
+  } catch {
+    setStatus("Could not create a new recovery key: check your passphrase.", "error");
   }
 }
 
@@ -295,7 +338,10 @@ function escapeHtml(text) {
 async function start() {
   setupCategoryOptions();
   elements.setupForm.addEventListener("submit", handleSetup);
+  elements.setupRecoveryContinue.addEventListener("click", finishSetup);
   elements.unlockForm.addEventListener("submit", handleUnlock);
+  elements.recoveryUnlockForm.addEventListener("submit", handleRecoveryUnlock);
+  elements.rotateRecoveryButton.addEventListener("click", handleRotateRecovery);
   elements.lockButton.addEventListener("click", handleLock);
   elements.addForm.addEventListener("submit", handleAdd);
   elements.exportButton.addEventListener("click", handleExport);

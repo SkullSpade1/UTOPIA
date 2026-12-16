@@ -1,13 +1,18 @@
 // Client-side encryption for the records vault.
 //
-// AES-256-GCM for confidentiality and integrity; the key is derived from the
-// user's passphrase with PBKDF2-HMAC-SHA-256. Nothing here ever touches a
-// network. See ../../docs/adr/0003-records-vault-architecture.md.
+// Envelope design: a random 256-bit data key encrypts documents; that data key
+// is wrapped twice, once by a key derived from the passphrase and once by a key
+// derived from a human-readable recovery key. Either secret can unlock the
+// vault. Nothing here ever touches a network.
+// See ../../docs/adr/0003-records-vault-architecture.md.
+
+import { generateRecoveryKey, normalizeRecoveryKey } from "./recovery.js";
 
 export const KDF_ITERATIONS = 600000;
 const KDF_HASH = "SHA-256";
 const AES_IV_BYTES = 12;
 const SALT_BYTES = 16;
+const DATA_KEY_BYTES = 32;
 const VERIFIER_TEXT = "utopia-records-vault:v1";
 
 const textEncoder = new TextEncoder();
@@ -45,17 +50,47 @@ export async function decryptBytes(key, iv, ciphertext) {
   return new Uint8Array(plaintext);
 }
 
-// Creates the vault metadata stored on disk: KDF parameters plus a small
-// encrypted verifier used to detect a wrong passphrase on unlock.
+async function importDataKey(rawBytes) {
+  return crypto.subtle.importKey("raw", rawBytes, "AES-GCM", false, ["encrypt", "decrypt"]);
+}
+
+async function verifyDataKey(key, meta) {
+  const plaintext = await decryptBytes(key, meta.verifierIv, meta.verifierCiphertext);
+  if (textDecoder.decode(plaintext) !== VERIFIER_TEXT) {
+    throw new Error("Wrong passphrase");
+  }
+}
+
+// Creates the vault metadata: KDF parameters, the data key wrapped by both
+// the passphrase and the recovery key, and a small encrypted verifier used to
+// detect a wrong secret on unlock.
 export async function createVaultMeta(passphrase, iterations = KDF_ITERATIONS) {
+  const dataKeyBytes = randomBytes(DATA_KEY_BYTES);
+
   const salt = randomBytes(SALT_BYTES);
-  const key = await deriveKey(passphrase, salt, iterations);
+  const kek = await deriveKey(passphrase, salt, iterations);
+  const wrapped = await encryptBytes(kek, dataKeyBytes);
+
+  const recoveryKey = generateRecoveryKey();
+  const recoverySalt = randomBytes(SALT_BYTES);
+  const recoveryKek = await deriveKey(normalizeRecoveryKey(recoveryKey), recoverySalt, iterations);
+  const recoveryWrapped = await encryptBytes(recoveryKek, dataKeyBytes);
+
+  const key = await importDataKey(dataKeyBytes);
   const verifier = await encryptBytes(key, textEncoder.encode(VERIFIER_TEXT));
+
   return {
     key,
+    recoveryKey,
     meta: {
       salt,
       iterations,
+      wrappedKeyIv: wrapped.iv,
+      wrappedKeyCiphertext: wrapped.ciphertext,
+      recoverySalt,
+      recoveryIterations: iterations,
+      recoveryWrappedKeyIv: recoveryWrapped.iv,
+      recoveryWrappedKeyCiphertext: recoveryWrapped.ciphertext,
       verifierIv: verifier.iv,
       verifierCiphertext: verifier.ciphertext,
       createdAt: new Date().toISOString(),
@@ -64,10 +99,44 @@ export async function createVaultMeta(passphrase, iterations = KDF_ITERATIONS) {
 }
 
 export async function unlockVault(passphrase, meta) {
-  const key = await deriveKey(passphrase, meta.salt, meta.iterations);
-  const plaintext = await decryptBytes(key, meta.verifierIv, meta.verifierCiphertext);
-  if (textDecoder.decode(plaintext) !== VERIFIER_TEXT) {
-    throw new Error("Wrong passphrase");
-  }
+  const kek = await deriveKey(passphrase, meta.salt, meta.iterations);
+  const dataKeyBytes = await decryptBytes(kek, meta.wrappedKeyIv, meta.wrappedKeyCiphertext);
+  const key = await importDataKey(dataKeyBytes);
+  await verifyDataKey(key, meta);
   return key;
+}
+
+export async function unlockVaultWithRecoveryKey(recoveryKey, meta) {
+  const normalized = normalizeRecoveryKey(recoveryKey);
+  const kek = await deriveKey(normalized, meta.recoverySalt, meta.recoveryIterations);
+  const dataKeyBytes = await decryptBytes(kek, meta.recoveryWrappedKeyIv, meta.recoveryWrappedKeyCiphertext);
+  const key = await importDataKey(dataKeyBytes);
+  await verifyDataKey(key, meta);
+  return key;
+}
+
+// Issues a fresh recovery key (for example after the old one was lost or
+// exposed). Requires the passphrase to unwrap the data key again.
+export async function rewrapRecoveryKey(passphrase, meta) {
+  const kek = await deriveKey(passphrase, meta.salt, meta.iterations);
+  const dataKeyBytes = await decryptBytes(kek, meta.wrappedKeyIv, meta.wrappedKeyCiphertext);
+
+  const recoveryKey = generateRecoveryKey();
+  const recoverySalt = randomBytes(SALT_BYTES);
+  const recoveryKek = await deriveKey(
+    normalizeRecoveryKey(recoveryKey),
+    recoverySalt,
+    meta.recoveryIterations
+  );
+  const recoveryWrapped = await encryptBytes(recoveryKek, dataKeyBytes);
+
+  return {
+    recoveryKey,
+    meta: {
+      ...meta,
+      recoverySalt,
+      recoveryWrappedKeyIv: recoveryWrapped.iv,
+      recoveryWrappedKeyCiphertext: recoveryWrapped.ciphertext,
+    },
+  };
 }

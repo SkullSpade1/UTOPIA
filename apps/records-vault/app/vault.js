@@ -37,6 +37,7 @@ export async function createVault(passphrase) {
       // Not fatal: exports remain the real backup.
     }
   }
+  return created.recoveryKey;
 }
 
 export async function unlock(passphrase) {
@@ -44,6 +45,24 @@ export async function unlock(passphrase) {
     throw new Error("There is no vault on this device yet.");
   }
   key = await crypto.unlockVault(passphrase, meta);
+}
+
+export async function unlockWithRecoveryKey(recoveryKey) {
+  if (!meta) {
+    throw new Error("There is no vault on this device yet.");
+  }
+  key = await crypto.unlockVaultWithRecoveryKey(recoveryKey, meta);
+}
+
+// Issues a fresh recovery key. The old one stops working immediately.
+export async function regenerateRecoveryKey(passphrase) {
+  if (!meta) {
+    throw new Error("There is no vault on this device yet.");
+  }
+  const regenerated = await crypto.rewrapRecoveryKey(passphrase, meta);
+  await storage.putMeta(db, regenerated.meta);
+  meta = regenerated.meta;
+  return regenerated.recoveryKey;
 }
 
 export function lock() {

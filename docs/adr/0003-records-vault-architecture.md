@@ -10,9 +10,9 @@ The records vault ([dossier 003](../dossiers/003-records-vault.md)) stores some 
 ## Decision
 
 1. **Static PWA, zero runtime dependencies.** Plain ES modules, a service worker for offline use, IndexedDB for storage. No framework, no backend, no accounts, no telemetry.
-2. **Client-side encryption only.** Files and metadata are encrypted with AES-256-GCM via WebCrypto before being stored. The key is derived from the user's passphrase with PBKDF2-HMAC-SHA-256 at 600,000 iterations and a random 16-byte salt (OWASP guidance for PBKDF2). Nothing leaves the device except through the user's own export.
-3. **Explicit encrypted backup.** A versioned JSON bundle of ciphertext plus KDF parameters, restorable only with the passphrase. Plaintext export exists only as a printed packet the user chooses to make.
-4. **No recovery mechanism in the MVP.** The passphrase cannot be reset. This is a deliberate consequence of not holding keys, is stated in the UI, and a recovery-key feature is on the roadmap.
+2. **Client-side encryption only.** Documents are encrypted with AES-256-GCM under a random 256-bit data key. That data key is wrapped by a passphrase-derived key (PBKDF2-HMAC-SHA-256, 600,000 iterations, random 16-byte salt; OWASP guidance) and separately by a recovery-key-derived key. Nothing leaves the device except through the user's own export.
+3. **Explicit encrypted backup.** A versioned JSON bundle of ciphertext plus KDF parameters, restorable only with the passphrase or recovery key. Plaintext export exists only as a printed packet the user chooses to make.
+4. **Recovery key, no server-side recovery.** At setup the app generates a 160-bit recovery key (Crockford base32), shows it once, and allows it to be rotated from inside the vault. Either the passphrase or the recovery key unlocks the vault. There is no reset without one of the two secrets, and no key escrow.
 
 ## Alternatives considered
 
@@ -24,7 +24,7 @@ The records vault ([dossier 003](../dossiers/003-records-vault.md)) stores some 
 
 ## Consequences
 
-- Losing the passphrase means losing the data. The UI must make this unmissable, and exports are the only real backup.
+- Losing both the passphrase and the recovery key means losing the data. The UI makes this unmissable, and exports are the only real backup.
 - Browser storage can be evicted; the app requests persistent storage and prompts exports.
 - Large files are limited by device memory and IndexedDB quotas.
 - Security is bounded by the browser and the device; this is not protection against malware or a compromised phone, and the documentation says so.

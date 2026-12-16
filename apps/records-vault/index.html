@@ -39,6 +39,12 @@
           </label>
           <button class="primary" type="submit">Create vault</button>
         </form>
+        <div id="setup-recovery" hidden>
+          <h3>Your recovery key</h3>
+          <p>Write this down and keep it somewhere separate from your passphrase. It is the only way back in if you forget the passphrase. It will not be shown again.</p>
+          <p id="setup-recovery-key" class="recovery-key"></p>
+          <button id="setup-recovery-continue" class="primary" type="button">I saved it</button>
+        </div>
       </div>
     </section>
 
@@ -50,6 +56,14 @@
           <input id="unlock-passphrase" type="password" autocomplete="current-password" required>
           <button class="primary" type="submit">Unlock</button>
         </form>
+        <details>
+          <summary>I forgot my passphrase</summary>
+          <form id="recovery-unlock-form">
+            <label for="recovery-input">Recovery key</label>
+            <input id="recovery-input" type="text" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-...">
+            <button type="submit">Unlock with recovery key</button>
+          </form>
+        </details>
       </div>
       <div class="card">
         <h2>Restore from backup</h2>
@@ -95,6 +109,17 @@
         </div>
         <p class="hint">The backup is encrypted with the same passphrase. Keep it somewhere you trust,
           and keep the passphrase separate.</p>
+      </div>
+
+      <div class="card">
+        <h2>Recovery key</h2>
+        <p class="hint">If you lose your written recovery key, you can make a new one with your passphrase.
+          The old one stops working immediately.</p>
+        <div class="row">
+          <input id="rotate-passphrase" type="password" placeholder="Current passphrase" autocomplete="current-password">
+          <button id="rotate-recovery-button" type="button">Create a new recovery key</button>
+        </div>
+        <p id="rotate-recovery-result" class="recovery-key" hidden></p>
       </div>
     </section>
   </main>

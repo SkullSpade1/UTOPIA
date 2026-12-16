@@ -52,7 +52,7 @@ High technical feasibility: no backend, standard browser APIs (WebCrypto, Indexe
 
 | Risk | Likelihood | Impact | Safeguard |
 | --- | --- | --- | --- |
-| User forgets passphrase and loses everything | Medium | Severe | Prominent warning, forced acknowledgment at setup, backup export reminders, recovery guidance; a recovery-key feature is a roadmap item |
+| User forgets passphrase and loses everything | Medium | Severe | Recovery key shown once at setup, usable to unlock, rotatable from inside the vault; backup export reminders; explicit acknowledgment at setup |
 | Browser clears storage (eviction) | Medium | Severe | Request persistent storage; nudge exports; explain that the device is a working copy, not the backup |
 | Device compromise or malware | Low–medium | High | Client-side encryption limits exposure of stored ciphertext; honest threat model in docs; no false claims of full protection |
 | False sense of security | Medium | Medium | Plain-language limits in the app and README |
@@ -66,9 +66,9 @@ Static PWA, Apache-2.0, zero runtime dependencies. AES-256-GCM via WebCrypto, ke
 
 ## 10. Implementation roadmap
 
-- **MVP (this change):** create/unlock, add files with category and notes, list, download, delete, encrypted backup/restore, printable packet, offline shell, unit tests for crypto and backup format.
+- **MVP (this change):** create/unlock (passphrase or recovery key), add files with category and notes, list, download, delete, encrypted backup/restore, printable packet, offline shell, recovery-key rotation, unit tests for crypto, recovery keys, and backup format.
 - **Validation:** usability tests with 5–10 users from the target population and with a legal aid navigator; measure task success, passphrase recovery comprehension, and whether people can produce a document on demand.
-- **Later:** recovery key, translations, per-document "why you might need this" guidance, shared encrypted handoff to an advocate, larger-file handling.
+- **Later:** change-passphrase flow, translations, per-document "why you might need this" guidance, shared encrypted handoff to an advocate, larger-file handling.
 
 ## 11. Impact framework
 

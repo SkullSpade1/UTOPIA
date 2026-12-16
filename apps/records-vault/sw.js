@@ -10,6 +10,7 @@ const APP_SHELL = [
   "./app/storage.js",
   "./app/format.js",
   "./app/bytes.js",
+  "./app/recovery.js",
   "./app/styles.css",
   "./manifest.webmanifest",
   "./icons/icon.svg",
