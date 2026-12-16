@@ -2,6 +2,10 @@
 
 > **Status: preliminary, unvalidated.** This first list comes from the charter's problem areas and general knowledge of existing tools. Nothing here has been researched to dossier standard yet. Rankings are provisional tiers, not scores, and will change once each candidate is researched. Existing solutions named below are examples to evaluate, not a complete survey.
 
+## Mission frame
+
+Candidates are ultimately judged by how well they serve four duties: **heal the sick, feed the hungry, shelter the homeless, and protect those who cannot protect themselves.** Software rarely delivers these directly. Prefer candidates where software is a real lever (removing information, access, or coordination barriers) and where a partner or institution can carry the rest. The guiding constraint is the charter's harm principle: do not harm a human, do not allow one to come to harm, and respect human laws, regulations, and ethics unless they conflict with that rule.
+
 ## How candidates move
 
 1. **Idea:** listed here with a one-paragraph rationale.
@@ -46,6 +50,8 @@ Explains official letters, leases, and notices in plain language and lists deadl
 
 Step-by-step, jurisdiction-specific guidance for tenants facing eviction, with legal-aid referral. Strong severity, but rules vary by place and many legal-aid tools already exist; contributing to them may be better.
 
+- **Progress (2026-12-15):** [research note](research/tenant-defense-landscape.md) · [dossier](dossiers/002-tenant-defense-toolkit.md) → strongest evidence of the candidates so far (representation works), but software alone is unproven: investigate further with a legal aid partner.
+
 ### 6. Offline learning library kit
 
 Packaged open educational content for low-connectivity settings. Strong existing solutions exist (e.g. Kiwix, Kolibri), so the likely role is adaptation or contribution, not a new app.
@@ -62,4 +68,4 @@ Important need, but mechanisms of benefit are uncertain and risk of becoming an 
 
 ## Next step
 
-Done 2026-12-15: evidence notes for candidates 1–3 and a full dossier for candidate 1 (recommendation: adapt an existing solution). Next: Phase 0 for the benefits navigator (maintainer conversations and low-connectivity user research) and a decision ADR; meanwhile keep candidates 2 and 3 at research status pending partner or evidence developments.
+Done 2026-12-15: evidence notes for candidates 1–3 and 5, dossiers for candidates 1 (benefits navigator, recommendation: adapt an existing solution) and 5 (tenant defense toolkit, recommendation: investigate further with a legal aid partner). Next: Phase 0 for the tenant defense toolkit (partner search and tenant interviews) since it has the strongest underlying evidence, plus Phase 0 for the benefits navigator; keep the other candidates at research status pending partner or evidence developments.
