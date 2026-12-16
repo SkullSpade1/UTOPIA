@@ -9,3 +9,4 @@ Copy [`0000-template.md`](0000-template.md), number it sequentially, and submit 
 | # | Title | Status |
 | --- | --- | --- |
 | [0001](0001-license-and-repository-structure.md) | License and repository structure | Accepted |
+| [0002](0002-benefits-navigator-strategy.md) | Benefits navigator: adapt an existing open-source screener | Proposed |
