@@ -57,6 +57,16 @@ High severity, but requires partnerships with humanitarian organizations and car
 
 Important need, but mechanisms of benefit are uncertain and risk of becoming an engagement product is high.
 
+## Active build
+
+### 9. Personal records vault
+
+- **Problem:** People dealing with agencies, courts, landlords, and disasters are repeatedly asked for documents they may have lost, and an institution's error can erase their only copy.
+- **Idea:** An offline-first, end-to-end encrypted static web app that keeps IDs, leases, benefits letters, medical records, and court papers on the user's own device, exports an encrypted backup, and prints a paper packet.
+- **Why now:** Serves the *protect* duty and the independence goal: the user owns their records even when an institution does not.
+- **Status (2026-12-15):** [dossier](dossiers/003-records-vault.md) recommends proceeding; MVP in `apps/records-vault/`; [ADR 0003](adr/0003-records-vault-architecture.md).
+- **Main risks:** A lost passphrase means lost data; browser storage eviction; a false sense of security.
+
 ## Next step
 
 Research candidates 1–3 to a short evidence note each, then write a full dossier for the strongest.
