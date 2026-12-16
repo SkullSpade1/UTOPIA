@@ -9,3 +9,4 @@ Copy [`0000-template.md`](0000-template.md), number it sequentially, and submit 
 | # | Title | Status |
 | --- | --- | --- |
 | [0001](0001-license-and-repository-structure.md) | License and repository structure | Accepted |
+| [0003](0003-records-vault-architecture.md) | Records vault: offline-first static PWA with client-side encryption | Proposed |

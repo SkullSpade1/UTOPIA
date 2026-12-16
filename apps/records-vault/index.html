@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A private, offline-capable vault for the documents you need to keep safe.">
+  <title>Records Vault · UTOPIA</title>
+  <link rel="stylesheet" href="app/styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Records Vault</h1>
+      <span class="tagline">a UTOPIA tool</span>
+    </div>
+    <button id="lock-button" type="button" hidden>Lock</button>
+  </header>
+
+  <main>
+    <p id="status" role="status" aria-live="polite"></p>
+
+    <section id="setup" hidden>
+      <div class="card">
+        <h2>Create your vault</h2>
+        <p>Your documents are encrypted on this device with a passphrase only you know.
+          Nothing is uploaded to a server.</p>
+        <form id="setup-form">
+          <label for="setup-passphrase">Passphrase</label>
+          <input id="setup-passphrase" type="password" autocomplete="new-password" required minlength="12">
+          <p class="hint">At least 12 characters. A long sentence you can remember beats a short jumble.</p>
+          <label for="setup-confirm">Repeat passphrase</label>
+          <input id="setup-confirm" type="password" autocomplete="new-password" required>
+          <label class="check">
+            <input id="setup-ack" type="checkbox">
+            <span>I understand that if I forget this passphrase, my documents cannot be recovered,
+              and that I should export a backup regularly.</span>
+          </label>
+          <button class="primary" type="submit">Create vault</button>
+        </form>
+        <div id="setup-recovery" hidden>
+          <h3>Your recovery key</h3>
+          <p>Write this down and keep it somewhere separate from your passphrase. It is the only way back in if you forget the passphrase. It will not be shown again.</p>
+          <p id="setup-recovery-key" class="recovery-key" tabindex="-1"></p>
+          <button id="setup-recovery-continue" class="primary" type="button">I saved it</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="unlock" hidden>
+      <div class="card">
+        <h2>Unlock</h2>
+        <form id="unlock-form">
+          <label for="unlock-passphrase">Passphrase</label>
+          <input id="unlock-passphrase" type="password" autocomplete="current-password" required>
+          <button class="primary" type="submit">Unlock</button>
+        </form>
+        <details>
+          <summary>I forgot my passphrase</summary>
+          <form id="recovery-unlock-form">
+            <label for="recovery-input">Recovery key</label>
+            <input id="recovery-input" type="text" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-...">
+            <button type="submit">Unlock with recovery key</button>
+          </form>
+        </details>
+      </div>
+      <div class="card">
+        <h2>Restore from backup</h2>
+        <p class="hint">Only works on this device if no vault exists here yet.</p>
+        <form id="restore-form">
+          <label for="restore-file">Backup file</label>
+          <input id="restore-file" type="file" accept="application/json,.json">
+          <label for="restore-passphrase">Backup passphrase</label>
+          <input id="restore-passphrase" type="password" autocomplete="off">
+          <button type="submit">Restore</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="vault" hidden>
+      <div class="card">
+        <h2>Add a document</h2>
+        <form id="add-form">
+          <label for="file-input">File (photo, PDF, scan)</label>
+          <input id="file-input" type="file" multiple accept="image/*,application/pdf,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+          <div class="row">
+            <div>
+              <label for="category-select">Category</label>
+              <select id="category-select"></select>
+            </div>
+            <div>
+              <label for="notes-input">Notes (optional)</label>
+              <input id="notes-input" type="text" maxlength="200">
+            </div>
+          </div>
+          <button class="primary" type="submit">Save encrypted</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Your documents</h2>
+        <p id="empty-state" class="hint">Nothing saved yet.</p>
+        <ul id="record-list"></ul>
+        <hr>
+        <div class="row">
+          <button id="export-button" type="button">Export encrypted backup</button>
+          <button id="print-button" type="button">Print packet</button>
+        </div>
+        <p class="hint">The backup is encrypted with the same passphrase. Keep it somewhere you trust,
+          and keep the passphrase separate.</p>
+      </div>
+
+      <div class="card">
+        <h2>Recovery key</h2>
+        <p class="hint">If you lose your written recovery key, you can make a new one with your passphrase.
+          The old one stops working immediately.</p>
+        <div class="row">
+          <input id="rotate-passphrase" type="password" placeholder="Current passphrase" autocomplete="current-password">
+          <button id="rotate-recovery-button" type="button">Create a new recovery key</button>
+        </div>
+        <p id="rotate-recovery-result" class="recovery-key" hidden></p>
+
+        <details>
+          <summary>Change passphrase</summary>
+          <form id="change-passphrase-form">
+            <label for="current-passphrase">Current passphrase</label>
+            <input id="current-passphrase" type="password" autocomplete="current-password">
+            <p class="hint">Forgot it? Use your recovery key instead.</p>
+            <label for="current-recovery-key">Current recovery key (instead of the passphrase)</label>
+            <input id="current-recovery-key" type="text" autocomplete="off" spellcheck="false">
+            <label for="new-passphrase">New passphrase</label>
+            <input id="new-passphrase" type="password" autocomplete="new-password" minlength="12" required>
+            <label for="new-passphrase-confirm">Repeat new passphrase</label>
+            <input id="new-passphrase-confirm" type="password" autocomplete="new-password" required>
+            <button type="submit">Change passphrase</button>
+          </form>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app/app.js"></script>
+</body>
+</html>
